@@ -196,7 +196,8 @@
   "https://script.googleapis.com/v1/scripts/1m8ftzrzUDEDIxCoAHPCbTlA4y-fOkzS05CIMCwc7pZqCRZsuI7cDqEfl:run";
 
   const SCOPES =
-    "https://www.googleapis.com/auth/spreadsheets";
+  "https://www.googleapis.com/auth/spreadsheets " +
+  "https://www.googleapis.com/auth/userinfo.email";
 
   let accessToken = null;
   let tokenClient = null;
