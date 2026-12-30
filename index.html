@@ -91,6 +91,45 @@
   <div class="logo">ATP <span class="green">PICKLEBALL</span></div>
   <div class="subtitle">AIM • THRIVE • PLAY</div>
 
+<div class="panel">
+  <h2>ATP BONUS POINTS</h2>
+  <p class="note">Admin only – Award additional loyalty points</p>
+
+  <input
+    id="bonusMemberID"
+    placeholder="Member ID (Example: ATP-0001)"
+  >
+
+  <input
+    id="bonusPoints"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Bonus Points (Example: 35)"
+  >
+
+  <select id="bonusReason">
+    <option value="">-- SELECT REASON --</option>
+    <option value="Raffle Winner">Raffle Winner</option>
+    <option value="Tournament Prize">Tournament Prize</option>
+    <option value="Special Event Bonus">Special Event Bonus</option>
+    <option value="Admin Bonus">Admin Bonus</option>
+  </select>
+
+  <button
+    class="start"
+    id="awardBtn"
+    onclick="awardBonusPoints()"
+    disabled
+  >
+    AWARD BONUS POINTS
+  </button>
+
+  <p id="bonusResult" class="note">
+    Admin authorization required.
+  </p>
+</div>
+
   <div class="panel">
     <h2>ATP MEMBERSHIP SCANNER</h2>
     <p class="note">Authorized staff attendance system</p>
@@ -194,6 +233,7 @@
         document.getElementById("refreshBtn").disabled = false;
         document.getElementById("startBtn").disabled = false;
         document.getElementById("submitBtn").disabled = false;
+        document.getElementById("awardBtn").disabled = false;
 
         document.getElementById("loginBtn").textContent =
           "GOOGLE ACCOUNT CONNECTED";
@@ -402,7 +442,66 @@
       isProcessing = false;
     }
   }
+  
+async function awardBonusPoints() {
+  const memberID = document
+    .getElementById("bonusMemberID").value.trim();
+
+  const bonusPoints = Number(
+    document.getElementById("bonusPoints").value
+  );
+
+  const reason = document
+    .getElementById("bonusReason").value;
+
+  const output = document.getElementById("bonusResult");
+  const button = document.getElementById("awardBtn");
+
+  if (!memberID || !bonusPoints || !reason) {
+    output.textContent = "Please complete all fields.";
+    return;
+  }
+
+  if (!Number.isInteger(bonusPoints) || bonusPoints <= 0) {
+    output.textContent = "Enter valid positive whole points.";
+    return;
+  }
+
+  if (!confirm(
+    "Award " + bonusPoints + " points to " + memberID + "?"
+  )) {
+    return;
+  }
+
+  try {
+    button.disabled = true;
+    output.textContent = "Processing bonus points...";
+
+    const result = await apiCall(
+      "awardATPBonusPoints",
+      [memberID, bonusPoints, reason]
+    );
+
+    output.textContent =
+      "SUCCESS! " + result.playerName +
+      " received +" + result.awarded +
+      " bonus points. New balance: " +
+      result.points + " points.";
+
+    document.getElementById("bonusMemberID").value = "";
+    document.getElementById("bonusPoints").value = "";
+    document.getElementById("bonusReason").value = "";
+
+  } catch (error) {
+    output.textContent = "ERROR: " + error.message;
+
+  } finally {
+    button.disabled = !accessToken;
+  }
+}
+
 </script>
+  
 
 </body>
 </html>
